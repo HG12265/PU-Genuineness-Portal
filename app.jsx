@@ -674,47 +674,42 @@ function App() {
             ) : (
               <div className="auth-shell">
                 <div className="auth-brand-panel">
-                  <div className="auth-pill">
-                    <ShieldCheck />
-                    <span>Periyar University &nbsp;•&nbsp; Portal Access</span>
-                  </div>
-                  <h2>
-                    {page === "Register" ? (
-                      <>
-                        Create your <em>student</em> account.
-                      </>
-                    ) : (
-                      <>
-                        Welcome back to the <em>Genuineness</em> Portal.
-                      </>
-                    )}
-                  </h2>
-                  <p>
-                    {page === "Register"
-                      ? "Register once to apply for certificate genuineness verification and track every step online."
-                      : "Unified portal sign in for students, verification staff, and university administrators."}
-                  </p>
-                  <ul className="auth-features">
-                    <li>
-                      <CheckCircle2 />
-                      <span>Submit multiple certificate copies in one request</span>
-                    </li>
-                    <li>
-                      <CheckCircle2 />
-                      <span>Track section review status and remarks live</span>
-                    </li>
-                    <li>
-                      <CheckCircle2 />
-                      <span>Download digitally signed PDF with QR proof</span>
-                    </li>
-                  </ul>
-                  <div className="auth-campus-card">
+                  <img
+                    src="/campus-hero.jpg"
+                    alt="Periyar University Main Campus, Salem"
+                    className="auth-bg-img"
+                  />
+                  <div className="auth-bg-overlay" />
+                  <div className="auth-brand-top">
                     <img
-                      src="/campus-hero.jpg"
-                      alt="Periyar University Campus, Salem"
+                      src="/pu-logo.png"
+                      alt="Periyar University"
+                      className="auth-emblem"
                     />
-                    <div>
-                      <strong>Periyar University Main Campus</strong>
+                    <div className="auth-brand-meta">
+                      <strong>Periyar University</strong>
+                      <span>Genuineness Portal</span>
+                    </div>
+                  </div>
+                  <div className="auth-brand-bottom">
+                    <h2>
+                      {page === "Register" ? (
+                        <>
+                          Start your <em>verification</em> journey.
+                        </>
+                      ) : (
+                        <>
+                          Trusted academic <em>verification.</em>
+                        </>
+                      )}
+                    </h2>
+                    <p>
+                      {page === "Register"
+                        ? "Apply online for multiple certificates, track section review live, and download your signed PDF."
+                        : "Unified access for students, verification staff and university administrators."}
+                    </p>
+                    <div className="auth-brand-foot">
+                      <span>State University · NAAC A++ Grade</span>
                       <span>Salem - 636 011, Tamil Nadu</span>
                     </div>
                   </div>
