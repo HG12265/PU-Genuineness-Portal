@@ -1807,7 +1807,8 @@ footer.site-footer {
     max-width: 560px;
   }
   .auth-brand-panel {
-    padding: 32px 28px;
+    min-height: 300px;
+    padding: 26px 24px;
   }
   .auth-form-panel {
     padding: 30px 28px;
@@ -1819,13 +1820,10 @@ footer.site-footer {
     padding: 28px 14px 44px;
   }
   .auth-brand-panel {
-    padding: 26px 22px;
+    min-height: 260px;
+    padding: 22px 20px;
   }
   .auth-form-panel {
     padding: 24px 20px;
-  }
-  .auth-campus-card img {
-    width: 78px;
-    height: 56px;
   }
 }
