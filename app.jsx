@@ -668,77 +668,175 @@ function App() {
             </section>
           </main>
         ) : (
-          <section className="auth">
+          <section className="auth-stage">
             {page === "Verify" ? (
               verifyBox
             ) : (
-              <div className="panel narrow">
-                <small>PERIYAR UNIVERSITY</small>
-                <h2>
-                  {page === "Register"
-                    ? "Create a student account"
-                    : "Welcome back"}
-                </h2>
-                <p>
-                  {page === "Register"
-                    ? "Use fictional records for this presentation."
-                    : "Student, section staff and administrator sign in."}
-                </p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    let v = values(e);
-                    if (page === "Register" && v.password !== v.repeat)
-                      return say("Passwords must match.");
-                    act(
-                      page === "Register" ? "register" : "login",
-                      v,
-                      page === "Register" ? "Sign in" : "Overview",
-                    );
-                  }}
-                  key={page}
-                >
-                  {page === "Register" && (
-                    <>
-                      <Field name="name" label="Full name" />
-                      <Field
-                        name="mobile"
-                        label="Mobile number"
-                        pattern="[0-9]{10}"
-                        maxLength={10}
-                      />
-                    </>
-                  )}
-                  <Field type="email" name="email" label="Email address" />
-                  <Field
-                    type="password"
-                    name="password"
-                    label="Password"
-                    minLength={10}
-                    placeholder="At least 10 characters"
-                  />
-                  {page === "Register" && (
-                    <Field
-                      name="repeat"
-                      type="password"
-                      label="Confirm password"
+              <div className="auth-shell">
+                <div className="auth-brand-panel">
+                  <div className="auth-pill">
+                    <ShieldCheck />
+                    <span>Periyar University &nbsp;•&nbsp; Portal Access</span>
+                  </div>
+                  <h2>
+                    {page === "Register" ? (
+                      <>
+                        Create your <em>student</em> account.
+                      </>
+                    ) : (
+                      <>
+                        Welcome back to the <em>Genuineness</em> Portal.
+                      </>
+                    )}
+                  </h2>
+                  <p>
+                    {page === "Register"
+                      ? "Register once to apply for certificate genuineness verification and track every step online."
+                      : "Unified portal sign in for students, verification staff, and university administrators."}
+                  </p>
+                  <ul className="auth-features">
+                    <li>
+                      <CheckCircle2 />
+                      <span>Submit multiple certificate copies in one request</span>
+                    </li>
+                    <li>
+                      <CheckCircle2 />
+                      <span>Track section review status and remarks live</span>
+                    </li>
+                    <li>
+                      <CheckCircle2 />
+                      <span>Download digitally signed PDF with QR proof</span>
+                    </li>
+                  </ul>
+                  <div className="auth-campus-card">
+                    <img
+                      src="/campus-hero.jpg"
+                      alt="Periyar University Campus, Salem"
                     />
-                  )}
-                  <button>
-                    {page}
-                    <ArrowRight />
-                  </button>
-                </form>
-                <button
-                  className="link"
-                  onClick={() =>
-                    go(page === "Register" ? "Sign in" : "Register")
-                  }
-                >
-                  {page === "Register"
-                    ? "Already registered? Sign in"
-                    : "New student? Create an account"}
-                </button>
+                    <div>
+                      <strong>Periyar University Main Campus</strong>
+                      <span>Salem - 636 011, Tamil Nadu</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="auth-form-panel">
+                  <div className="auth-tabs" role="tablist" aria-label="Account access">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={page === "Sign in"}
+                      className={page === "Sign in" ? "auth-tab active" : "auth-tab"}
+                      onClick={() => go("Sign in")}
+                    >
+                      Sign in
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={page === "Register"}
+                      className={page === "Register" ? "auth-tab active" : "auth-tab"}
+                      onClick={() => go("Register")}
+                    >
+                      Register
+                    </button>
+                  </div>
+
+                  <div className="auth-form-head">
+                    <small>
+                      {page === "Register"
+                        ? "STUDENT REGISTRATION"
+                        : "SECURE SIGN IN"}
+                    </small>
+                    <h3>
+                      {page === "Register"
+                        ? "Create a student account"
+                        : "Sign in to your dashboard"}
+                    </h3>
+                    <p>
+                      {page === "Register"
+                        ? "Use fictional records for this presentation build."
+                        : "Student, section staff and administrator sign in."}
+                    </p>
+                  </div>
+
+                  <form
+                    className="auth-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      let v = values(e);
+                      if (page === "Register" && v.password !== v.repeat)
+                        return say("Passwords must match.");
+                      act(
+                        page === "Register" ? "register" : "login",
+                        v,
+                        page === "Register" ? "Sign in" : "Overview",
+                      );
+                    }}
+                    key={page}
+                  >
+                    {page === "Register" && (
+                      <>
+                        <Field
+                          name="name"
+                          label="Full name"
+                          placeholder="e.g. Ananya Raman"
+                        />
+                        <Field
+                          name="mobile"
+                          label="Mobile number"
+                          pattern="[0-9]{10}"
+                          maxLength={10}
+                          placeholder="10-digit mobile number"
+                        />
+                      </>
+                    )}
+                    <Field
+                      type="email"
+                      name="email"
+                      label="Email address"
+                      placeholder="name@example.com"
+                    />
+                    <Field
+                      type="password"
+                      name="password"
+                      label="Password"
+                      minLength={10}
+                      placeholder="At least 10 characters"
+                    />
+                    {page === "Register" && (
+                      <Field
+                        name="repeat"
+                        type="password"
+                        label="Confirm password"
+                        placeholder="Re-enter your password"
+                      />
+                    )}
+                    <button className="auth-submit">
+                      {page === "Register"
+                        ? "Create student account"
+                        : "Sign in to portal"}
+                      <ArrowRight />
+                    </button>
+                  </form>
+
+                  <div className="auth-switch">
+                    <span>
+                      {page === "Register"
+                        ? "Already have an account?"
+                        : "New student?"}
+                    </span>
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() =>
+                        go(page === "Register" ? "Sign in" : "Register")
+                      }
+                    >
+                      {page === "Register" ? "Sign in here" : "Create an account"}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </section>
