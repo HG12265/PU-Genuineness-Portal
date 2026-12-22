@@ -923,34 +923,44 @@ function App() {
     URL.revokeObjectURL(l.href);
   }
   const list = (
-    <div className="panel">
-      <div className="between">
-        <h3>
-          {page === "Overview"
-            ? "Recent applications"
-            : rows.length + " records"}
-        </h3>
+    <div className="panel list-panel">
+      <div className="between panel-head">
+        <div>
+          <small>
+            {page === "Overview"
+              ? "LATEST SUBMISSIONS"
+              : page.toUpperCase()}
+          </small>
+          <h3>
+            {page === "Overview"
+              ? "Recent applications"
+              : rows.length + (rows.length === 1 ? " record" : " records")}
+          </h3>
+        </div>
         {page === "Overview" ? (
           <button className="link" onClick={() => go("Applications")}>
             View all <ArrowRight />
           </button>
         ) : (
           admin && (
-            <button className="secondary" onClick={csv}>
+            <button className="btn-csv" onClick={csv}>
               <Download /> Export CSV
             </button>
           )
         )}
       </div>
       {page !== "Overview" && (
-        <div className="row">
-          <input
-            type="search"
-            aria-label="Search"
-            placeholder="Search name, register no. or ID"
-            value={search}
-            onChange={(e) => find(e.target.value)}
-          />
+        <div className="filter-bar">
+          <div className="search-wrap">
+            <Search />
+            <input
+              type="search"
+              aria-label="Search"
+              placeholder="Search name, register no. or application ID..."
+              value={search}
+              onChange={(e) => find(e.target.value)}
+            />
+          </div>
           <select
             aria-label="Filter by status"
             value={filter}
@@ -964,74 +974,105 @@ function App() {
         </div>
       )}
       {page === "Payments" && (
-        <p>
-          Simulated payments · {money(rows.reduce((n, a) => n + a.total, 0))}{" "}
-          total
-        </p>
+        <div className="payments-banner">
+          <span>Simulated payments collected</span>
+          <strong>{money(rows.reduce((n, a) => n + a.total, 0))}</strong>
+        </div>
       )}
-      {!rows.length && (
-        <center>
-          <Files />
-          <h3>No records here yet</h3>
+      {!rows.length ? (
+        <center className="empty-state">
+          <i>
+            <Files />
+          </i>
+          <h3>No records found</h3>
           <p>
             {student
-              ? "Applications and documents will appear here."
-              : "Refresh to check for new submissions."}
+              ? "Your applications and documents will appear here."
+              : "Try clearing filters or refresh to check for new submissions."}
           </p>
         </center>
+      ) : (
+        <>
+          <div className="record-head" aria-hidden="true">
+            <span>APPLICANT</span>
+            <span>
+              {page === "Payments"
+                ? "TRANSACTION"
+                : page === "Certificates"
+                  ? "SERIAL NO."
+                  : "PROGRAMME"}
+            </span>
+            <span>AMOUNT</span>
+            <span>STATUS</span>
+            <span />
+          </div>
+          {rows.slice(0, page === "Overview" ? 5 : rows.length).map((a) => (
+            <button
+              className="record"
+              key={a.code}
+              onClick={() => run(() => detail(a.code))}
+            >
+              <span className="record-main">
+                <b>{a.academic.name}</b>
+                <p>
+                  <span className="code-tag">{a.code}</span> · {date(a.created)}
+                </p>
+              </span>
+              <span className="record-meta">
+                <b>
+                  {page === "Payments"
+                    ? a.tx
+                    : page === "Certificates"
+                      ? a.serial
+                      : a.academic.programme}
+                </b>
+                <p>{a.academic.register}</p>
+              </span>
+              <strong className="record-amount">{money(a.total)}</strong>
+              <Status s={a.state} />
+              <ChevronRight className="record-chev" />
+            </button>
+          ))}
+        </>
       )}
-      {rows.slice(0, page === "Overview" ? 5 : rows.length).map((a) => (
-        <button
-          className="record"
-          key={a.code}
-          onClick={() => run(() => detail(a.code))}
-        >
-          <span>
-            <b>{a.academic.name}</b>
-            <p>
-              {a.code} · {date(a.created)}
-            </p>
-          </span>
-          <span>
-            {page === "Payments"
-              ? a.tx
-              : page === "Certificates"
-                ? a.serial
-                : a.academic.programme}
-            <p>{a.academic.register}</p>
-          </span>
-          <strong>{money(a.total)}</strong>
-          <Status s={a.state} />
-          <ChevronRight />
-        </button>
-      ))}
     </div>
   );
+  const roleLabel = student
+    ? "STUDENT PORTAL"
+    : staff
+      ? "VERIFICATION STAFF"
+      : "ADMINISTRATOR";
+  const paidTotal = apps
+    .filter((a) => a.tx)
+    .reduce((n, a) => n + a.total, 0);
+  const activeStaffCount = (team || []).filter((t) => t.active).length;
+  const activeFeeCount = fees.filter((f) => f.active).length;
+  const revokedCount = apps.filter((a) => a.state === "Revoked").length;
   return (
     <div className="shell">
       {feedback}
       <aside className={menu ? "on" : ""}>
         <Brand />
-        <small>
-          {student ? "STUDENT" : staff ? "VERIFICATION STAFF" : "ADMINISTRATOR"}
-        </small>
-        {tabs.map(([p, I]) => (
-          <button
-            className={page === p ? "active" : ""}
-            key={p}
-            onClick={() =>
-              run(async () => {
-                await refresh();
-                go(p);
-              })
-            }
-          >
-            <I />
-            {p}
-          </button>
-        ))}
-        <button onClick={() => act("logout")}>
-          <LogOut /> Sign out
+        <div className="aside-role">{roleLabel}</div>
+        <div className="aside-nav">
+          {tabs.map(([p, I]) => (
+            <button
+              className={page === p ? "active" : ""}
+              key={p}
+              onClick={() =>
+                run(async () => {
+                  await refresh();
+                  go(p);
+                })
+              }
+            >
+              <I />
+              <span>{p}</span>
+            </button>
+          ))}
+        </div>
+        <button className="aside-logout" onClick={() => act("logout")}>
+          <LogOut /> <span>Sign out</span>
         </button>
       </aside>
       <main className="desk">
@@ -1039,11 +1080,15 @@ function App() {
           <button className="icon mobile" onClick={() => toggle(!menu)}>
             {menu ? <X /> : <Menu />}
           </button>
-          <small>PERIYAR UNIVERSITY &nbsp; / &nbsp; PREVIEW</small>
-          <div className="row">
+          <div className="top-crumb">
+            <small>PERIYAR UNIVERSITY</small>
+            <span>{page === "Overview" ? "Dashboard" : page}</span>
+          </div>
+          <div className="row top-actions">
             <button
-              className="icon"
+              className="icon refresh-btn"
               aria-label="Refresh"
+              title="Refresh data"
               onClick={() =>
                 run(async () => {
                   await refresh();
@@ -1053,45 +1098,148 @@ function App() {
             >
               <RefreshCw />
             </button>
-            <i>{u.name[0]}</i>
-            {u.name}
+            <div className="user-chip">
+              <i>{u.name[0]}</i>
+              <div>
+                <strong>{u.name}</strong>
+                <span>{u.role}</span>
+              </div>
+            </div>
           </div>
         </div>
-        <div className="between">
-          <h2>
-            {page === "Overview" ? "Welcome, " + u.name.split(" ")[0] : page}
-          </h2>
-          {student && ["Overview", "Applications"].includes(page) && (
-            <button onClick={() => go("New application")}>
-              <Plus /> New application
-            </button>
-          )}
-        </div>
-        {page === "Overview" && (
-          <section className="stats">
-            {[
-              ["All applications", ""],
-              [
-                student ? "Needs correction" : "Awaiting review",
-                student ? "Correction requested" : "Submitted",
-              ],
-              ["Verified", "Verified"],
-              ["Issued", "Issued"],
-            ].map(([label, s]) => (
-              <button
-                key={label}
-                onClick={() => {
-                  go("Applications");
-                  select(s);
-                }}
-              >
-                <span>{label}</span>
-                <strong>
-                  {apps.filter((a) => !s || a.state === s).length}
-                </strong>
-              </button>
-            ))}
+        {page === "Overview" ? (
+          <section className="dash-hero">
+            <div className="dash-hero-copy">
+              <small>
+                {admin
+                  ? "ADMINISTRATION CONSOLE"
+                  : staff
+                    ? "VERIFICATION SECTION"
+                    : "STUDENT DASHBOARD"}
+              </small>
+              <h2>Welcome, {u.name.split(" ")[0]}</h2>
+              <p>
+                {admin
+                  ? "Review verified requests, issue digitally signed PDFs, manage fee schedules, staff access and audit activity."
+                  : staff
+                    ? "Claim submitted applications, review uploaded certificates and record verification decisions."
+                    : "Submit new certificate requests, track section review progress and download issued PDFs."}
+              </p>
+            </div>
+            <div className="dash-hero-cta">
+              {student && (
+                <button
+                  className="gold"
+                  onClick={() => go("New application")}
+                >
+                  <Plus /> New application
+                </button>
+              )}
+              {admin && (
+                <button
+                  className="gold"
+                  onClick={() => {
+                    go("Applications");
+                    select("Verified");
+                  }}
+                >
+                  <ShieldCheck /> Ready to issue (
+                  {apps.filter((a) => a.state === "Verified").length})
+                </button>
+              )}
+            </div>
           </section>
+        ) : (
+          <div className="between page-title-row">
+            <div>
+              <small>{roleLabel}</small>
+              <h2>{page}</h2>
+            </div>
+            {student && page === "Applications" && (
+              <button onClick={() => go("New application")}>
+                <Plus /> New application
+              </button>
+            )}
+          </div>
+        )}
+        {page === "Overview" && (
+          <>
+            <section className="stats">
+              {[
+                ["All applications", "", Files, "navy"],
+                [
+                  student ? "Needs correction" : "Awaiting review",
+                  student ? "Correction requested" : "Submitted",
+                  ClipboardCheck,
+                  "gold",
+                ],
+                ["Verified", "Verified", CheckCircle2, "teal"],
+                ["Issued", "Issued", ShieldCheck, "blue"],
+              ].map(([label, s, I, tone]) => (
+                <button
+                  key={label}
+                  className={"stat-card tone-" + tone}
+                  onClick={() => {
+                    go("Applications");
+                    select(s);
+                  }}
+                >
+                  <div className="stat-top">
+                    <span>{label}</span>
+                    <i>
+                      <I />
+                    </i>
+                  </div>
+                  <strong>
+                    {apps.filter((a) => !s || a.state === s).length}
+                  </strong>
+                  <em className="stat-link">
+                    View records <ChevronRight />
+                  </em>
+                </button>
+              ))}
+            </section>
+            {admin && (
+              <section className="mini-metrics">
+                <div className="mini-card">
+                  <i>
+                    <Receipt />
+                  </i>
+                  <div>
+                    <span>Simulated revenue</span>
+                    <strong>{money(paidTotal)}</strong>
+                  </div>
+                </div>
+                <div className="mini-card">
+                  <i>
+                    <Users />
+                  </i>
+                  <div>
+                    <span>Active staff</span>
+                    <strong>{activeStaffCount}</strong>
+                  </div>
+                </div>
+                <div className="mini-card">
+                  <i>
+                    <Settings2 />
+                  </i>
+                  <div>
+                    <span>Active fee types</span>
+                    <strong>{activeFeeCount}</strong>
+                  </div>
+                </div>
+                <div className="mini-card">
+                  <i>
+                    <History />
+                  </i>
+                  <div>
+                    <span>Revoked records</span>
+                    <strong>{revokedCount}</strong>
+                  </div>
+                </div>
+              </section>
+            )}
+          </>
         )}
         {["Overview", "Applications", "Payments", "Certificates"].includes(
           page,
@@ -1104,128 +1252,271 @@ function App() {
           />
         )}
         {page === "Fees" && (
-          <div className="panel">
-            <h3>Fee schedule</h3>
-            <p>
-              Illustrative rates in INR. Saved applications retain their
-              original fees.
-            </p>
-            {[...fees, {}].map((f) => (
+          <div className="admin-stack">
+            <div className="panel">
+              <div className="between panel-head">
+                <div>
+                  <small>ILLUSTRATIVE RATES (INR)</small>
+                  <h3>Configured certificate fees</h3>
+                </div>
+                <span className="pill-count">{fees.length} types</span>
+              </div>
+              <p className="panel-sub">
+                Saved applications retain their original fee amounts even if
+                rates are updated later.
+              </p>
+              <div className="fee-admin-list">
+                {fees.map((f) => (
+                  <form
+                    key={f.id}
+                    className={"fee-admin-row" + (f.active ? "" : " is-off")}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      let v = values(e);
+                      act("fee", { ...v, id: f.id, active: !!v.active });
+                    }}
+                  >
+                    <div className="fee-admin-title">
+                      <i>
+                        <FileText />
+                      </i>
+                      <div>
+                        <b>{f.title}</b>
+                        <span
+                          className={
+                            f.active ? "mini-status on" : "mini-status off"
+                          }
+                        >
+                          {f.active ? "Enabled" : "Disabled"}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="fee-admin-controls">
+                      <label className="inline-field">
+                        <span>Fee (₹)</span>
+                        <input
+                          required
+                          type="number"
+                          min="1"
+                          max="100000"
+                          defaultValue={f.amount}
+                          name="amount"
+                        />
+                      </label>
+                      <label className="toggle-check">
+                        <input
+                          type="checkbox"
+                          name="active"
+                          defaultChecked={f.active}
+                        />
+                        <span>Active</span>
+                      </label>
+                      <button>Save</button>
+                    </div>
+                  </form>
+                ))}
+              </div>
+            </div>
+
+            <div className="panel">
+              <div className="panel-head">
+                <small>ADD NEW TYPE</small>
+                <h3>Add certificate fee</h3>
+              </div>
               <form
-                key={f.id || "add"}
-                className="line"
+                className="add-grid-form"
                 onSubmit={(e) => {
                   e.preventDefault();
                   let v = values(e);
-                  act("fee", { ...v, id: f.id, active: !!v.active });
+                  act("fee", { ...v, active: true });
+                  e.target.reset();
                 }}
               >
-                {f.id ? (
-                  <b>{f.title}</b>
-                ) : (
-                  <Field
-                    name="title"
-                    label="New certificate type"
-                    maxLength={50}
-                  />
-                )}
+                <Field
+                  name="title"
+                  label="Certificate type name"
+                  maxLength={50}
+                  placeholder="e.g. Migration Certificate"
+                />
                 <Field
                   type="number"
-                  label="Fee (INR)"
+                  label="Fee amount (INR)"
                   min="1"
                   max="100000"
-                  defaultValue={f.amount}
                   name="amount"
+                  placeholder="e.g. 300"
                 />
-                {f.id && (
-                  <label>
-                    <input
-                      type="checkbox"
-                      name="active"
-                      defaultChecked={f.active}
-                    />{" "}
-                    Enabled
-                  </label>
-                )}
-                <button>{f.id ? "Save" : "Add type"}</button>
+                <button className="form-end-btn">
+                  <Plus /> Add certificate type
+                </button>
               </form>
-            ))}
+            </div>
           </div>
         )}
         {page === "Staff access" && (
-          <div className="panel">
-            <h3>Common verification section</h3>
-            {team.map((t) => (
-              <div className="line" key={t.id}>
-                <b>{t.name}</b>
-                {t.email}
-                <button
-                  className="secondary"
-                  onClick={() => act("team", { id: t.id })}
-                >
-                  {t.active ? "Disable" : "Enable"}
-                </button>
+          <div className="admin-stack">
+            <div className="panel">
+              <div className="between panel-head">
+                <div>
+                  <small>COMMON VERIFICATION SECTION</small>
+                  <h3>Verification officers</h3>
+                </div>
+                <span className="pill-count">
+                  {activeStaffCount} active / {team.length} total
+                </span>
               </div>
-            ))}
-            <h3>Add staff</h3>
-            <form
-              className="row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                act("team", values(e));
-                e.target.reset();
-              }}
-            >
-              <Field label="Name" name="name" />
-              <Field label="Email" type="email" name="email" />
-              <Field
-                label="Initial password"
-                type="password"
-                minLength={10}
-                name="password"
-              />
-              <button>Create account</button>
-            </form>
+              <p className="panel-sub">
+                Disabling an officer immediately ends their active session and
+                releases their in-review applications back to the queue.
+              </p>
+              <div className="staff-list">
+                {team.map((t) => (
+                  <div className="staff-card" key={t.id}>
+                    <div className="staff-info">
+                      <i className="staff-avatar">{t.name[0]}</i>
+                      <div>
+                        <b>{t.name}</b>
+                        <p>{t.email}</p>
+                      </div>
+                    </div>
+                    <div className="staff-actions">
+                      <span
+                        className={
+                          t.active ? "mini-status on" : "mini-status off"
+                        }
+                      >
+                        {t.active ? "Active" : "Disabled"}
+                      </span>
+                      <button
+                        className={t.active ? "secondary" : "btn-enable"}
+                        onClick={() => act("team", { id: t.id })}
+                      >
+                        {t.active ? "Disable" : "Enable"}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="panel">
+              <div className="panel-head">
+                <small>NEW ACCOUNT</small>
+                <h3>Add verification staff</h3>
+              </div>
+              <form
+                className="add-staff-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  act("team", values(e));
+                  e.target.reset();
+                }}
+              >
+                <Field label="Full name" name="name" placeholder="Officer name" />
+                <Field
+                  label="Email address"
+                  type="email"
+                  name="email"
+                  placeholder="staff@example.com"
+                />
+                <Field
+                  label="Initial password"
+                  type="password"
+                  minLength={10}
+                  name="password"
+                  placeholder="At least 10 characters"
+                />
+                <button className="form-end-btn">
+                  <Plus /> Create account
+                </button>
+              </form>
+            </div>
           </div>
         )}
         {page === "Audit log" && (
           <div className="panel">
-            <h3>Latest 300 events</h3>
-            {logs.map((l) => (
-              <div className="line" key={l.id}>
-                <div>
-                  <strong>{l.event}</strong>
-                  <p>
-                    {l.code} {l.note}
-                  </p>
-                </div>
-                {l.name} · {new Date(l.created).toLocaleString()}
+            <div className="between panel-head">
+              <div>
+                <small>SECURITY &amp; ACTIVITY TRAIL</small>
+                <h3>Latest 300 events</h3>
               </div>
-            ))}
+              <span className="pill-count">{logs.length} entries</span>
+            </div>
+            {!logs.length ? (
+              <center className="empty-state">
+                <i>
+                  <History />
+                </i>
+                <h3>No audit entries yet</h3>
+              </center>
+            ) : (
+              <div className="audit-list">
+                {logs.map((l) => (
+                  <div className="audit-row" key={l.id}>
+                    <div className="audit-main">
+                      <div className="audit-title">
+                        <strong>{l.event}</strong>
+                        {l.code && <span className="code-tag">{l.code}</span>}
+                      </div>
+                      {l.note && <p>{l.note}</p>}
+                    </div>
+                    <div className="audit-meta">
+                      <span className="audit-user">{l.name}</span>
+                      <time>{new Date(l.created).toLocaleString()}</time>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
         {page === "Account" && (
-          <div className="panel narrow">
-            <h3>{u.name}</h3>
-            <p>
-              {u.email} {u.mobile}
-            </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                act("password", values(e));
-                e.target.reset();
-              }}
-            >
-              <Field label="Current password" name="old" type="password" />
-              <Field
-                name="password"
-                label="New password"
-                type="password"
-                minLength={10}
-              />
-              <button>Change password</button>
-            </form>
+          <div className="account-grid">
+            <div className="panel account-profile">
+              <div className="account-avatar">{u.name[0]}</div>
+              <small>{roleLabel}</small>
+              <h3>{u.name}</h3>
+              <div className="account-meta">
+                <div>
+                  <span>Email</span>
+                  <b>{u.email}</b>
+                </div>
+                {u.mobile && (
+                  <div>
+                    <span>Mobile</span>
+                    <b>{u.mobile}</b>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="panel">
+              <div className="panel-head">
+                <small>SECURITY</small>
+                <h3>Change password</h3>
+              </div>
+              <p className="panel-sub">
+                Updating your password will sign out all other active sessions.
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  act("password", values(e));
+                  e.target.reset();
+                }}
+              >
+                <Field label="Current password" name="old" type="password" />
+                <Field
+                  name="password"
+                  label="New password"
+                  type="password"
+                  minLength={10}
+                  placeholder="At least 10 characters"
+                />
+                <button className="auth-submit">
+                  <KeyRound /> Update password
+                </button>
+              </form>
+            </div>
           </div>
         )}
       </main>
@@ -1406,16 +1697,25 @@ function Detail({ record, u, act, run, go, admin, staff, student }) {
     [results, mark] = use({});
   return (
     <>
-      <button className="link" onClick={() => go("Applications")}>
-        <ArrowLeft /> All applications
+      <button className="link back-link" onClick={() => go("Applications")}>
+        <ArrowLeft /> Back to applications
       </button>
       <div className="columns">
-        <section className="panel">
-          <div className="between">
-            <h3>{a.code}</h3>
+        <section className="panel detail-panel">
+          <div className="detail-banner">
+            <div>
+              <small>APPLICATION RECORD</small>
+              <h3>{a.code}</h3>
+              <p>{a.academic.name} · {a.academic.register}</p>
+            </div>
             <Status s={s} />
           </div>
-          {events[0]?.note && <p className="notice">{events[0].note}</p>}
+          {events[0]?.note && (
+            <div className="detail-remark">
+              <small>LATEST REMARK</small>
+              <p>{events[0].note}</p>
+            </div>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -1440,56 +1740,79 @@ function Detail({ record, u, act, run, go, admin, staff, student }) {
             }}
           >
             {correct ? <Academic info={a.academic} /> : <Summary a={a} />}
-            <h3>Documents ({docs.length})</h3>
-            {docs.map((d) => (
-              <div className="line" key={d.id}>
-                <div>
-                  <b>{d.title}</b>
-                  <p>
-                    {d.number} · {money(d.amount)}
-                  </p>
+            <div className="subhead">
+              <h3>Documents</h3>
+              <span className="pill-count">{docs.length}</span>
+            </div>
+            <div className="doc-list">
+              {docs.map((d) => (
+                <div className="doc-row" key={d.id}>
+                  <div className="doc-row-main">
+                    <i>
+                      <FileText />
+                    </i>
+                    <div>
+                      <b>{d.title}</b>
+                      <p>
+                        {d.number} · {money(d.amount)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="doc-row-actions">
+                    <a
+                      className="btn-preview"
+                      target="_blank"
+                      href={url + "id=" + d.id}
+                    >
+                      <Eye /> Preview
+                    </a>
+                    {d.decision && <Status s={d.decision} />}
+                    {review && (
+                      <select
+                        aria-label={"Decision for " + d.number}
+                        onChange={(e) =>
+                          mark({ ...results, [d.id]: e.target.value })
+                        }
+                      >
+                        <option value="">Decision</option>
+                        <option>Verified</option>
+                        <option>Correction</option>
+                        <option>Rejected</option>
+                      </select>
+                    )}
+                  </div>
+                  {correct && d.decision === "Correction" && (
+                    <div className="doc-replace">
+                      <Field
+                        label="Document number"
+                        maxLength={36}
+                        name={"num" + d.id}
+                        defaultValue={d.number}
+                      />
+                      <Field
+                        label="Replacement"
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        name={"file" + d.id}
+                      />
+                    </div>
+                  )}
                 </div>
-                <a className="link" target="_blank" href={url + "id=" + d.id}>
-                  <Eye /> Preview
-                </a>
-                {d.decision && <Status s={d.decision} />}
-                {review && (
-                  <select
-                    aria-label={"Decision for " + d.number}
-                    onChange={(e) =>
-                      mark({ ...results, [d.id]: e.target.value })
-                    }
-                  >
-                    <option value="">Decision</option>
-                    <option>Verified</option>
-                    <option>Correction</option>
-                    <option>Rejected</option>
-                  </select>
-                )}
-                {correct && d.decision === "Correction" && (
-                  <>
-                    <Field
-                      label="Document number"
-                      maxLength={36}
-                      name={"num" + d.id}
-                      defaultValue={d.number}
-                    />
-                    <Field
-                      label="Replacement"
-                      type="file"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      name={"file" + d.id}
-                    />
-                  </>
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
             {correct && <button>Resubmit without payment</button>}
           </form>
-          <div className="between">
-            <b>Total {money(a.total)}</b>
+          <div className="detail-total">
+            <div>
+              <span>Total fee</span>
+              <strong>{money(a.total)}</strong>
+            </div>
             {a.tx && (
-              <a className="link" target="_blank" href={url + "kind=receipt"}>
+              <a
+                className="btn-preview"
+                target="_blank"
+                href={url + "kind=receipt"}
+              >
                 <Receipt /> Receipt PDF
               </a>
             )}
@@ -1519,42 +1842,55 @@ function Detail({ record, u, act, run, go, admin, staff, student }) {
             </button>
           )}
           {admin && s === "In review" && (
-            <button onClick={() => act("release")}>
-              Return to staff queue
-            </button>
-          )}
-          {(review || (admin && ["Verified", "Issued"].includes(s))) && (
-            <label>
-              Remarks visible to the student
-              <textarea
-                maxLength={500}
-                value={note}
-                onChange={(e) => write(e.target.value)}
-                placeholder="Required for corrections, returns, rejections and revocations"
-              />
-            </label>
-          )}
-          {review && (
-            <button onClick={() => act("review", { note, results })}>
-              Save verification decisions
-            </button>
-          )}
-          {admin && s === "Verified" && (
-            <div className="row">
-              <button onClick={() => act("issue")}>
-                <ShieldCheck /> Approve & issue PDF
-              </button>
-              <button
-                className="secondary"
-                onClick={() => act("return", { note })}
-              >
-                Return for review
+            <div className="action-box">
+              <button className="secondary" onClick={() => act("release")}>
+                Return to staff queue
               </button>
             </div>
           )}
+          {(review || (admin && ["Verified", "Issued"].includes(s))) && (
+            <div className="action-box">
+              <label>
+                Remarks visible to the student
+                <textarea
+                  maxLength={500}
+                  value={note}
+                  onChange={(e) => write(e.target.value)}
+                  placeholder="Required for corrections, returns, rejections and revocations"
+                />
+              </label>
+              {review && (
+                <button onClick={() => act("review", { note, results })}>
+                  Save verification decisions
+                </button>
+              )}
+              {admin && s === "Verified" && (
+                <div className="row">
+                  <button
+                    className="btn-issue"
+                    onClick={() => act("issue")}
+                  >
+                    <ShieldCheck /> Approve &amp; issue PDF
+                  </button>
+                  <button
+                    className="secondary"
+                    onClick={() => act("return", { note })}
+                  >
+                    Return for review
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           {s === "Issued" && (
-            <div className="notice">
-              <h3>{a.serial}</h3>
+            <div className="issued-card">
+              <div className="issued-head">
+                <ShieldCheck />
+                <div>
+                  <small>CERTIFICATE ISSUED</small>
+                  <h3>{a.serial}</h3>
+                </div>
+              </div>
               <div className="row">
                 <a
                   className="btn"
@@ -1564,7 +1900,7 @@ function Detail({ record, u, act, run, go, admin, staff, student }) {
                   <Download /> Download PDF
                 </a>
                 <a
-                  className="link"
+                  className="btn-preview"
                   target="_blank"
                   href={"/?verify=" + a.serial}
                 >
@@ -1572,27 +1908,31 @@ function Detail({ record, u, act, run, go, admin, staff, student }) {
                 </a>
                 {admin && (
                   <button
-                    className="secondary"
-                    onClick={() =>
-                      note.trim() && confirm("Revoke this certificate?")
-                        ? act("revoke", { note })
-                        : !note.trim() && act("revoke", { note })
-                    }
+                    className="btn-revoke"
+                    onClick={() => {
+                      if (!note.trim())
+                        return say("Enter a revocation reason in Remarks first.");
+                      if (confirm("Revoke this certificate?"))
+                        act("revoke", { note });
+                    }}
                   >
-                    Revoke
+                    Revoke certificate
                   </button>
                 )}
               </div>
             </div>
           )}
         </section>
-        <section className="panel">
-          <h3>Activity</h3>
+        <section className="panel activity-panel">
+          <div className="panel-head">
+            <small>TIMELINE</small>
+            <h3>Activity</h3>
+          </div>
           {events.map((e, i) => (
             <div className="event" key={i}>
               <b>{e.event}</b>
               <p>{new Date(e.created).toLocaleString()}</p>
-              {e.note}
+              {e.note && <span className="event-note">{e.note}</span>}
             </div>
           ))}
         </section>
