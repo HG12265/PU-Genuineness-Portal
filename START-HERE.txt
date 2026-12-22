@@ -1,0 +1,82 @@
+PERIYAR UNIVERSITY   /   GENUINENESS PORTAL
+Windows presentation build   •   Local use with fictional data only
+
+QUICK START
+1. Extract the entire ZIP to a short, writable path, e.g. C:\PU.
+2. Double-click Start.cmd. Keep its window open. Allow about 15–60 seconds
+   on the first start. The browser opens at http://127.0.0.1:4173/
+3. Find the three randomly generated passwords in local\Logins.txt after
+   startup. The terminal prints them too. Hide that window when presenting.
+   Never project the passwords or share the local directory.
+4. Use Chrome for student, Edge for staff, Chrome Incognito for admin.
+   Normal tabs in the same browser share a login. You can also sign out
+   and sign back in sequentially. Use the round refresh icon after handoffs.
+5. Stop with Ctrl+C in the terminal. Your applications persist locally.
+
+Requirements already found on the development PC
+Node.js 24, MySQL Server 8.0, Git for Windows with OpenSSL.
+No npm install or MySQL Workbench setup is needed for the Windows demo.
+MySQL runs separately on 127.0.0.1:33871 using this folder's local\mysql.
+If a port is busy, close a previous copy before restarting. With nonstandard
+install paths, set MYSQLD and OPENSSL to the full executable paths in cmd.
+For example
+set "MYSQLD=D:\MySQL\bin\mysqld.exe"
+set "OPENSSL=D:\Git\mingw64\bin\openssl.exe"
+Start.cmd
+
+FIVE-MINUTE WALKTHROUGH
+• Show Register as a student, or sign in as student@preview.test.
+  New accounts can sign in immediately with email and password.
+• New application > Ananya Raman / EXAMPLE011 / Sample College /
+  MCA / May 2025 / Employment.
+• Choose Degree Certificate, SAMPLE-001 and samples\1.pdf.
+  Add certificate > Provisional Certificate, SAMPLE-002 and samples\2.pdf.
+• Review application > Continue to payment. Try Test failure, then simulate
+  payment for INR 850. Show the receipt and activity history.
+• Sign in as staff@preview.test. Applications > open the record >
+  Start manual review. Preview each upload and compare with the above data.
+  Choose Verified for both and save. For an extra scenario, choose Correction
+  for one item with a reason. Student replaces that file and resubmits free.
+  Staff starts review again and checks both copies.
+• Sign in as admin@preview.test. Verified > open record > Approve & issue PDF.
+  Show the fee schedule, staff access, audit history and filtered CSV export.
+• Student > Certificates > open record > Download PDF. Open the downloaded
+  PDF and click its QR or use Check QR record. Try the file match control.
+  The printed number also works under Verify PDF on the public page.
+• Admin may revoke with a reason. The registry will then show Revoked.
+  A downloaded copy remains on disk, so always check current status.
+
+The QR targets this PC's loopback URL. A phone cannot open that address.
+For a controlled network demonstration, use an approved HTTPS reverse proxy
+and set PUBLIC_URL to its origin without a trailing slash BEFORE issuing.
+Keep MySQL private. Never expose this presentation build on the internet.
+
+WHAT IS PROVISIONAL
+Illustrative fees and fields, any student category, one to six documents,
+one combined payment, per-document decisions, staff self-assignment and
+admin final approval. Corrections reopen the whole review. If any correction
+is pending it takes precedence. Rejected documents are omitted from the
+single PDF. All rejected means no PDF. No actual refunds or money transfers.
+The sample letterhead and PU monogram are placeholders. A real detached
+CMS signature is embedded using a local self-signed test key. PDF readers
+can report an unknown signer. The key has no university authority.
+Use English text for this preview PDF (standard Latin fonts).
+
+BEFORE OFFICIAL USE
+Obtain approved policies, fields, branding, records access procedure, signatory
+and payment integration. Add institutional key custody, production identity
+verification and recovery, HTTPS, malware scanning and content validation,
+rate limiting, retention, backups, monitoring, privacy and security review.
+No SMTP/OTP, automatic student lookup or official signing service is connected.
+
+DEVELOPMENT
+React source in app.jsx, CSS and compiled assets in public. Node HTTP API in
+server.cjs, MySQL tables in schema.sql and PDF generation in pdf.cjs.
+Runtime libraries are included. To rebuild the UI, install development
+dependencies with npm install, then npm run build. npm start runs the launcher.
+Optional external empty test database via DB_USER, DB_PASSWORD, DB_HOST,
+DB_PORT, DB_NAME. This skips the private server and creates tables and seed
+accounts in the supplied schema. Never point it at a production schema.
+Run npm test only on a disposable, running demo with the initial logins and
+default fees. It writes test records, issues and revokes a sample certificate.
+For a clean presentation use a freshly extracted copy.
