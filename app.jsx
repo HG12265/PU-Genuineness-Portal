@@ -980,21 +980,6 @@ function App() {
           </p>
         </center>
       )}
-      {rows.length > 0 && (
-        <div className="record-head" aria-hidden="true">
-          <span>Applicant &amp; ID</span>
-          <span>
-            {page === "Payments"
-              ? "Transaction / Reg. No."
-              : page === "Certificates"
-                ? "Certificate Serial / Reg. No."
-                : "Programme / Reg. No."}
-          </span>
-          <span>Amount</span>
-          <span>Status</span>
-          <span />
-        </div>
-      )}
       {rows.slice(0, page === "Overview" ? 5 : rows.length).map((a) => (
         <button
           className="record"
@@ -1051,24 +1036,14 @@ function App() {
       </aside>
       <main className="desk">
         <div className="between top">
-          <div className="top-left">
-            <button className="icon mobile" onClick={() => toggle(!menu)}>
-              {menu ? <X /> : <Menu />}
-            </button>
-            <small>
-              PERIYAR UNIVERSITY &nbsp;/&nbsp;{" "}
-              {admin
-                ? "ADMINISTRATION"
-                : staff
-                  ? "VERIFICATION SECTION"
-                  : "STUDENT PORTAL"}
-            </small>
-          </div>
-          <div className="top-right">
+          <button className="icon mobile" onClick={() => toggle(!menu)}>
+            {menu ? <X /> : <Menu />}
+          </button>
+          <small>PERIYAR UNIVERSITY &nbsp; / &nbsp; PREVIEW</small>
+          <div className="row">
             <button
-              className="icon refresh-btn"
+              className="icon"
               aria-label="Refresh"
-              title="Refresh data"
               onClick={() =>
                 run(async () => {
                   await refresh();
@@ -1078,104 +1053,42 @@ function App() {
             >
               <RefreshCw />
             </button>
-            <div className="user-chip">
-              <i>{u.name[0]}</i>
-              <div>
-                <strong>{u.name}</strong>
-                <span>
-                  {admin ? "Administrator" : staff ? "Staff Officer" : "Student"}
-                </span>
-              </div>
-            </div>
+            <i>{u.name[0]}</i>
+            {u.name}
           </div>
         </div>
-        {page === "Overview" ? (
-          <section className="dash-hero">
-            <div className="dash-hero-copy">
-              <small>
-                {admin
-                  ? "ADMINISTRATOR CONTROL PANEL"
-                  : staff
-                    ? "VERIFICATION SECTION DESK"
-                    : "STUDENT DASHBOARD"}
-              </small>
-              <h2>
-                Welcome,{" "}
-                <em>
-                  {admin ? "Administrator" : u.name.split(" ")[0]}
-                </em>
-              </h2>
-              <p>
-                {admin
-                  ? "Monitor certificate verification requests, review team workload, fee schedule and issued signed PDFs."
-                  : staff
-                    ? "Review submitted certificate copies, request corrections and record verification decisions."
-                    : "Submit new verification requests, track section review status and download your signed PDFs."}
-              </p>
-            </div>
-            <div className="dash-hero-action">
-              {student ? (
-                <button
-                  className="gold"
-                  onClick={() => go("New application")}
-                >
-                  <Plus /> New application
-                </button>
-              ) : (
-                <button
-                  className="gold"
-                  onClick={() => go("Applications")}
-                >
-                  <Files /> View all applications <ArrowRight />
-                </button>
-              )}
-            </div>
-          </section>
-        ) : (
-          <div className="between page-title-row">
-            <div>
-              <small>
-                {admin ? "ADMIN PANEL" : staff ? "STAFF DESK" : "STUDENT"}
-              </small>
-              <h2>{page}</h2>
-            </div>
-            {student && page === "Applications" && (
-              <button onClick={() => go("New application")}>
-                <Plus /> New application
-              </button>
-            )}
-          </div>
-        )}
+        <div className="between">
+          <h2>
+            {page === "Overview" ? "Welcome, " + u.name.split(" ")[0] : page}
+          </h2>
+          {student && ["Overview", "Applications"].includes(page) && (
+            <button onClick={() => go("New application")}>
+              <Plus /> New application
+            </button>
+          )}
+        </div>
         {page === "Overview" && (
           <section className="stats">
             {[
-              ["All applications", "", Files],
+              ["All applications", ""],
               [
                 student ? "Needs correction" : "Awaiting review",
                 student ? "Correction requested" : "Submitted",
-                ClipboardCheck,
               ],
-              ["Verified", "Verified", ShieldCheck],
-              ["Issued", "Issued", FileCheck2],
-            ].map(([label, s, I]) => (
+              ["Verified", "Verified"],
+              ["Issued", "Issued"],
+            ].map(([label, s]) => (
               <button
                 key={label}
-                className="stat-card"
                 onClick={() => {
                   go("Applications");
                   select(s);
                 }}
               >
-                <div className="stat-top">
-                  <span>{label}</span>
-                  <i>
-                    <I />
-                  </i>
-                </div>
+                <span>{label}</span>
                 <strong>
                   {apps.filter((a) => !s || a.state === s).length}
                 </strong>
-                <p>View records →</p>
               </button>
             ))}
           </section>
